@@ -1,71 +1,34 @@
-## Usando no seu projeto para consultar/gerar boletos:
-1) Baixe o projeto com ``` npm i boleto-banco-brasil ```
-2) Use a importação ``` const { createBoleto, findLastBoleto } = require('boleto-banco-brasil'); ``` para utilizar no seu projeto.
-3) A função ``` createBoleto ``` irá criar um boleto novo.
-4) A função ``` findLastBoleto ``` buscará o último boleto gerado.
-5) Em cada função há parâmetros de configuração de conta. Use suas autenticações para sandbox ou para produção quando chamar as funções nos passos 3) e 4).
-
-Na função ``` createBoleto ``` exige os seguintes parâmetros:
-```js
-environment: IEnvironment; // 'dev' para sandbox e 'prod' para produção
-BB_API_KEY: string;
-BB_BASIC_CREDENTIALS: string;
-BB_CONVENIO: string;
-BB_WALLET: string;
-BB_WALLET_VARIATION: string;
-BB_AGENCIA: string;
-BB_CONTA: string;
-BB_OAUTH_URL: string;
-BB_API_URL: string;
-BB_APP_KEY: string;
-nomeComprador: string;
-cpfComprador: string;
-cepCliente: string;
-enderecoComprador: string;
-bairroComprador: string;
-cidadeComprador: string;
-estadoComprador: string;
-total: number;
+## Como usar
+Instancie a classe Client:
+```
+const bbClient = new Client({
+  BB_API_KEY: '0000000000111111111133333333335555555555',
+  BB_BASIC_CREDENTIALS: 'Basic key',
+  BB_CONVENIO: '1234567',
+  BB_WALLET: '00',
+  BB_WALLET_VARIATION: '11',
+  BB_AGENCIA: '222',
+  BB_CONTA: '987654',
+  ENVIRONMENT: 'dev'
+});
 ```
 
-Na função ``` findLastBoleto ``` exige os seguintes parâmetros:
+Tenha atenção em colocar corretamente suas credênciais da sua conta do Banco do Brasil.
 
-```js
-BB_AGENCIA: string;
-BB_API_KEY: string;
-BB_BASIC_CREDENTIALS: string;
-BB_CONTA: string;
-BB_OAUTH_URL: string;
-BB_API_URL: string;
-BB_APP_KEY: string;
+Observe o parâmetro ``` ENVIRONMENT ```. Ele serve para você informar se quer usar o sandbox da API do Banco do Brasil ou o ambiente de produção. Use ``` dev ``` para sandbox e ``` prod ``` para produção.
+
+Para fazer uma busca do último boleto gerado use ``` bbClient.SearchLastPurchase().then(response => console.log(response)); ```.
+
+E para criar um boleto a partir do último gerado, use 
 ```
-
-## Exemplo:
-
-```js
-const { createBoleto } = require('boleto-banco-brasil');
-
-const test = createBoleto(
-  'dev',
-  '1111111111222222222233333333334444444444',
-  'Basic token',
-  '1234567',
-  '12',
-  '34',
-  '321',
-  'https://api.hm.bb.com.br/cobrancas/v2',
-  'gw-dev-app-key',
-  '123456',
-  'https://oauth.sandbox.bb.com.br/oauth/token',
-  'Mocambinho',
-  '77458000',
-  'Teresina',
-  '96050176876',
-  'Avenida Jusipio Lustosa',
-  'PI',
-  'Filipe A. Sampaio',
-  1000
-);
-
-console.log(test);
+bbClient.CreatePurchase({
+  customerAddress: 'Mocambinho',
+  customerCity: 'Teresina',
+  customerCPF: '96050176876',
+  customerName: 'Filipe A. Sampaio',
+  customerNeighborhood: 'Avenida Santa joana Darq',
+  customerStateCode: 'PI',
+  customerZipCode: '77458000',
+  purchaseValue: '1200'
+}).then(response => console.log(response));
 ```
